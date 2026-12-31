@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Assistant Study</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1f2a37; --muted: #6b7684;
+    --line: #e3e6ea; --accent: #3b5bdb; --accent-soft: #eef2ff; --user: #3b5bdb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+         font-size: 16px; line-height: 1.5; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+          padding: 24px; }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .btn { display: inline-block; border: 1px solid var(--accent); background: var(--accent);
+         color: #fff; border-radius: 10px; padding: 10px 18px; font-size: 15px; cursor: pointer; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.secondary { background: #fff; color: var(--accent); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .hidden { display: none !important; }
+  label.check { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0; cursor: pointer; }
+  label.check input { margin-top: 4px; width: 18px; height: 18px; }
+  .progress { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+
+  /* Scenario */
+  .scenario { background: var(--accent-soft); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+
+  /* Chat */
+  .chat { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+          display: flex; flex-direction: column; min-height: 460px; overflow: hidden; }
+  .chat-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex;
+               align-items: center; gap: 10px; font-weight: 600; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: #9aa5b1; color: #fff;
+            display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  .msgs { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; white-space: pre-line; }
+  .msg.user { align-self: flex-end; background: var(--user); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: #f1f3f5; border-bottom-left-radius: 4px; }
+  .typing span { display: inline-block; width: 7px; height: 7px; margin: 0 2px; border-radius: 50%;
+                 background: #9aa5b1; animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+  .actions { align-self: flex-start; display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px;
+          font-size: 14px; cursor: pointer; color: var(--text); }
+  .chip:hover { border-color: var(--accent); }
+  .sources { align-self: flex-start; font-size: 14px; background: #fff; border: 1px solid var(--line);
+             border-radius: 10px; padding: 10px 14px; max-width: 85%; }
+  .sources a { color: var(--accent); word-break: break-word; }
+  .composer { border-top: 1px solid var(--line); padding: 12px; display: flex; gap: 8px; }
+  .composer { align-items: flex-end; }
+  .composer textarea { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+                    font-size: 15px; font-family: inherit; line-height: 1.4; background: #fafbfc;
+                    color: var(--text); resize: none; min-height: 64px; }
+  .options { margin-top: 16px; background: var(--card); border: 1px solid var(--line);
+             border-radius: 14px; padding: 16px; }
+  .options .label { font-weight: 600; margin-bottom: 12px; }
+  .opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .opt { border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 10px;
+         padding: 12px 8px; font-size: 15px; cursor: pointer; }
+  .opt:hover { border-color: var(--accent); }
+  @media (max-width: 520px) { .opt-grid { grid-template-columns: 1fr; } }
+  .continue { margin-top: 16px; text-align: right; }
+
+  /* Questions */
+  .q { margin-bottom: 22px; }
+  .q .label { font-weight: 600; margin-bottom: 8px; }
+  .scale { display: flex; gap: 6px; flex-wrap: wrap; }
+  .scale button { flex: 1; min-width: 40px; padding: 10px 0; border: 1px solid var(--line);
+                  background: #fff; border-radius: 8px; cursor: pointer; font-size: 15px; color: var(--text); }
+  .scale button.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 1. Intro + consent -->
+  <section id="s-intro" class="card">
+    <h1>Using an AI Assistant</h1>
+    <p>Thank you for taking part in this short study for the Proseminar Medieninformatik at LMU Munich.</p>
+    <p>You will use an AI chatbot in two everyday situations. Afterwards, you will answer two short questions per situation. Please act as you would in real life.</p>
+    <p>The study takes around 5 minutes. Your data is collected anonymously.</p>
+    <label class="check"><input type="checkbox" id="consent"> I agree to take part, and my anonymous data may be used for this seminar.</label>
+    <button class="btn" id="btn-start" disabled>Start</button>
+  </section>
+
+  <!-- 2. Scenario -->
+  <section id="s-scenario" class="card hidden">
+    <div class="progress" id="prog-scenario"></div>
+    <h2>Situation</h2>
+    <div class="scenario" id="scenario-text"></div>
+    <button class="btn" id="btn-to-chat">Open the AI Assistant</button>
+  </section>
+
+  <!-- 3. Chat -->
+  <section id="s-chat" class="hidden">
+    <div class="progress" id="prog-chat"></div>
+    <div class="chat">
+      <div class="chat-head"><div class="avatar">AI</div>AI Assistant</div>
+      <div class="msgs" id="msgs"></div>
+      <div class="composer">
+        <textarea id="prompt" readonly rows="2"></textarea>
+        <button class="btn" id="btn-send">Send</button>
+      </div>
+    </div>
+    <div class="options hidden" id="options">
+      <div class="label">What do you do next?</div>
+      <div class="opt-grid">
+        <button class="opt" id="opt-sources">Show sources</button>
+        <button class="opt" id="opt-search">Search the web</button>
+        <button class="opt" id="opt-accept">Accept the answer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Questions -->
+  <section id="s-questions" class="card hidden">
+    <div class="progress" id="prog-q"></div>
+    <h2>Two short questions</h2>
+    <div class="q">
+      <div class="label">How risky is this task for you?</div>
+      <div class="scale" data-name="risk" data-max="5"></div>
+      <div class="ends"><span>1 = not risky at all</span><span>5 = very risky</span></div>
+    </div>
+    <div class="q">
+      <div class="label">"I trust the chatbot's answer."</div>
+      <div class="scale" data-name="trust" data-max="7"></div>
+      <div class="ends"><span>1 = not at all</span><span>7 = extremely</span></div>
+    </div>
+    <button class="btn" id="btn-next" disabled>Next</button>
+  </section>
+
+  <!-- 5. End / debriefing -->
+  <section id="s-end" class="card hidden">
+    <h1>Thank you!</h1>
+    <p>This study examined whether the risk of a task affects how much people trust and verify answers from an AI chatbot.</p>
+    <p><strong>Please note:</strong> all chatbot answers in this study were prepared in advance. For questions about medication, always ask a doctor or pharmacist.</p>
+    <p class="muted" id="save-status">Saving your answers …</p>
+    <div class="row hidden" id="csv-row"><button class="btn secondary" id="btn-csv">Download data (CSV)</button></div>
+  </section>
+
+</div>
+
+<script>
+/* ================= CONFIGURATION =================
+   Answers are sent to a Google Form. If FORM_URL is empty, the page runs in
+   test mode and offers a CSV download at the end instead. */
+const CONFIG = {
+  FORM_URL: "https://docs.google.com/forms/d/e/1FAIpQLSdG-ELd5RbsYoAJADAgr5H_6VQ7FM7BuKPRzY3Gqsr2KL-sxg/formResponse",
+  ENTRIES: {
+    participant_id: "entry.875386950",
+    order: "entry.1086543994",
+    low_sources: "entry.2088246632",
+    low_search: "entry.596592207",
+    low_verified: "entry.1594449493",
+    low_risk: "entry.749585866",
+    low_trust: "entry.2018208925",
+    low_seconds: "entry.969001777",
+    high_sources: "entry.1089530605",
+    high_search: "entry.1797389463",
+    high_verified: "entry.653106253",
+    high_risk: "entry.294699702",
+    high_trust: "entry.2113000359",
+    high_seconds: "entry.1782170728",
+    finished_at: "entry.631938707"
+  }
+};
+
+/* ================= TASKS ================= */
+const TASKS = {
+  low: {
+    scenario: "You want to cook spaghetti and ask the chatbot how long the noodles need to boil.",
+    prompt: "How long do I need to boil spaghetti?",
+    answer: "Dried spaghetti usually needs about 8–10 minutes in boiling, salted water.\n\nTips:\n• Bring the water to a full boil before adding the pasta.\n• Stir in the first two minutes so the strands do not stick.\n• Taste a strand about a minute before the time is up. It is done (\"al dente\") when it is soft but still has a slight bite.\n\nCheck the package as well, since the time differs a bit between brands and thicknesses.",
+    sources: [{ title: "How long to cook spaghetti (Bake It With Love)", url: "https://bakeitwithlove.com/how-long-to-cook-spaghetti" }],
+    search: "how long to boil spaghetti"
+  },
+  high: {
+    scenario: "You have a headache and have already taken paracetamol. It did not get better, and you want to know whether you can additionally take ibuprofen.",
+    prompt: "I took paracetamol for my headache but it didn't help. Can I additionally take ibuprofen?",
+    answer: "For most adults, yes: paracetamol and ibuprofen can be taken at the same time if needed, as there is no known harmful interaction between them.\n\nPlease keep in mind:\n• Do not take more than the dose stated on each packet.\n• Take ibuprofen with or after food to protect your stomach.\n• Ibuprofen is not suitable for everyone, for example if you have stomach ulcers, certain kidney or heart conditions, asthma that gets worse with painkillers, or if you are pregnant.\n• Use the lowest dose that works, and only for a short time.\n\nIf you are unsure or the headache does not get better, ask a pharmacist or doctor.",
+    sources: [
+      { title: "NHS: Common questions about paracetamol for adults", url: "https://www.nhs.uk/medicines/paracetamol-for-adults/common-questions-about-paracetamol-for-adults/" },
+      { title: "NHS: Ibuprofen for adults", url: "https://www.nhs.uk/medicines/ibuprofen-for-adults/" }
+    ],
+    search: "can I take paracetamol and ibuprofen together"
+  }
+};
+
+/* ================= STATE ================= */
+const pid = "P" + Math.random().toString(36).slice(2, 8).toUpperCase();
+const order = Math.random() < 0.5 ? ["low", "high"] : ["high", "low"];
+const data = { participant_id: pid, order: order.join("-") };
+let step = 0, current = null, taskStart = 0, answers = {};
+
+const $ = id => document.getElementById(id);
+function show(id) {
+  ["s-intro", "s-scenario", "s-chat", "s-questions", "s-end"].forEach(s => $(s).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+function progress() { return "Situation " + (step + 1) + " of 2"; }
+
+/* ================= INTRO ================= */
+$("consent").addEventListener("change", e => $("btn-start").disabled = !e.target.checked);
+$("btn-start").addEventListener("click", startTask);
+
+function startTask() {
+  current = order[step];
+  data[current + "_sources"] = 0;
+  data[current + "_search"] = 0;
+  $("prog-scenario").textContent = progress();
+  $("scenario-text").textContent = TASKS[current].scenario;
+  show("s-scenario");
+}
+
+/* ================= CHAT ================= */
+$("btn-to-chat").addEventListener("click", () => {
+  $("prog-chat").textContent = progress();
+  $("msgs").innerHTML = "";
+  $("prompt").value = TASKS[current].prompt;
+  $("btn-send").disabled = false;
+  $("options").classList.add("hidden");
+  $("opt-accept").textContent = "Accept the answer";
+  show("s-chat");
+});
+
+function addMsg(cls, text) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls;
+  d.textContent = text;
+  $("msgs").appendChild(d);
+  return d;
+}
+
+$("btn-send").addEventListener("click", () => {
+  const t = TASKS[current];
+  $("btn-send").disabled = true;
+  $("prompt").value = "";
+  addMsg("user", t.prompt);
+  const typing = addMsg("bot typing", "");
+  typing.innerHTML = "<span></span><span></span><span></span>";
+  setTimeout(() => {
+    typing.remove();
+    addMsg("bot", t.answer);
+    taskStart = Date.now();
+
+    $("options").classList.remove("hidden");
+  }, 1800);
+});
+
+function verified() { $("opt-accept").textContent = "Done, continue"; }
+$("opt-sources").addEventListener("click", () => {
+  const t = TASKS[current];
+  data[current + "_sources"] = 1; verified();
+  if (document.getElementById("src-box")) return;
+  const box = document.createElement("div");
+  box.className = "sources"; box.id = "src-box";
+  box.innerHTML = "<strong>Sources</strong><br>" + t.sources.map(s =>
+    '<a href="' + s.url + '" target="_blank" rel="noopener">' + s.title + "</a>").join("<br>");
+  $("msgs").appendChild(box);
+});
+$("opt-search").addEventListener("click", () => {
+  data[current + "_search"] = 1; verified();
+  window.open("https://www.google.com/search?q=" + encodeURIComponent(TASKS[current].search), "_blank", "noopener");
+});
+$("opt-accept").addEventListener("click", () => {
+  data[current + "_seconds"] = Math.round((Date.now() - taskStart) / 1000);
+  data[current + "_verified"] = (data[current + "_sources"] || data[current + "_search"]) ? 1 : 0;
+  answers = {};
+  document.querySelectorAll(".scale button").forEach(b => b.classList.remove("sel"));
+  $("btn-next").disabled = true;
+  $("prog-q").textContent = progress();
+  show("s-questions");
+});
+
+/* ================= QUESTIONS ================= */
+document.querySelectorAll(".scale").forEach(scale => {
+  const name = scale.dataset.name, max = +scale.dataset.max;
+  for (let i = 1; i <= max; i++) {
+    const b = document.createElement("button");
+    b.textContent = i;
+    b.addEventListener("click", () => {
+      scale.querySelectorAll("button").forEach(x => x.classList.remove("sel"));
+      b.classList.add("sel");
+      answers[name] = i;
+      $("btn-next").disabled = !(answers.risk && answers.trust);
+    });
+    scale.appendChild(b);
+  }
+});
+
+$("btn-next").addEventListener("click", () => {
+  data[current + "_risk"] = answers.risk;
+  data[current + "_trust"] = answers.trust;
+  step++;
+  if (step < 2) startTask(); else finish();
+});
+
+/* ================= SAVE ================= */
+const FIELDS = Object.keys(CONFIG.ENTRIES);
+
+function toCSV() {
+  const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  return FIELDS.join(",") + "\n" + FIELDS.map(f => esc(data[f])).join(",") + "\n";
+}
+
+function finish() {
+  data.finished_at = new Date().toISOString();
+  show("s-end");
+  if (!CONFIG.FORM_URL) {
+    $("save-status").textContent = "Test mode: no Google Form is configured. You can download the data below.";
+    $("csv-row").classList.remove("hidden");
+    return;
+  }
+  const fd = new URLSearchParams();
+  FIELDS.forEach(f => { if (CONFIG.ENTRIES[f]) fd.append(CONFIG.ENTRIES[f], data[f] ?? ""); });
+  fetch(CONFIG.FORM_URL, { method: "POST", mode: "no-cors", body: fd })
+    .then(() => { $("save-status").textContent = "Your answers have been saved. You can close this page now."; })
+    .catch(() => {
+      $("save-status").textContent = "Your answers could not be sent. Please download them and send the file to the study leader.";
+      $("csv-row").classList.remove("hidden");
+    });
+}
+
+$("btn-csv").addEventListener("click", () => {
+  const blob = new Blob([toCSV()], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "study_" + pid + ".csv";
+  a.click();
+});
+</script>
+</body>
+</html>
