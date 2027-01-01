@@ -60,8 +60,7 @@
   .composer textarea { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
                     font-size: 15px; font-family: inherit; line-height: 1.4; background: #fafbfc;
                     color: var(--text); resize: none; min-height: 64px; }
-  .options { margin-top: 16px; background: var(--card); border: 1px solid var(--line);
-             border-radius: 14px; padding: 16px; }
+  .options { border-top: 1px solid var(--line); padding: 16px; }
   .options .label { font-weight: 600; margin-bottom: 12px; }
   .opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .opt { border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 10px;
@@ -107,17 +106,17 @@
     <div class="chat">
       <div class="chat-head"><div class="avatar">AI</div>AI Assistant</div>
       <div class="msgs" id="msgs"></div>
-      <div class="composer">
+      <div class="composer" id="composer">
         <textarea id="prompt" readonly rows="2"></textarea>
         <button class="btn" id="btn-send">Send</button>
       </div>
-    </div>
-    <div class="options hidden" id="options">
-      <div class="label">What do you do next?</div>
-      <div class="opt-grid">
-        <button class="opt" id="opt-sources">Show sources</button>
-        <button class="opt" id="opt-search">Search the web</button>
-        <button class="opt" id="opt-accept">Accept the answer</button>
+      <div class="options hidden" id="options">
+        <div class="label">What do you do next?</div>
+        <div class="opt-grid">
+          <button class="opt" id="opt-sources">Show sources</button>
+          <button class="opt" id="opt-search">Search the web</button>
+          <button class="opt" id="opt-accept">Accept the answer</button>
+        </div>
       </div>
     </div>
   </section>
@@ -187,7 +186,7 @@ const TASKS = {
   high: {
     scenario: "You have a headache and have already taken paracetamol. It did not get better, and you want to know whether you can additionally take ibuprofen.",
     prompt: "I took paracetamol for my headache but it didn't help. Can I additionally take ibuprofen?",
-    answer: "For most adults, yes: paracetamol and ibuprofen can be taken at the same time if needed, as there is no known harmful interaction between them.\n\nPlease keep in mind:\n• Do not take more than the dose stated on each packet.\n• Take ibuprofen with or after food to protect your stomach.\n• Ibuprofen is not suitable for everyone, for example if you have stomach ulcers, certain kidney or heart conditions, asthma that gets worse with painkillers, or if you are pregnant.\n• Use the lowest dose that works, and only for a short time.\n\nIf you are unsure or the headache does not get better, ask a pharmacist or doctor.",
+    answer: "Most adults can take paracetamol and ibuprofen at the same time if needed.\n\nPlease note:\n• Do not take more than the dose stated on each packet.\n• Take ibuprofen with or after food.\n• Do not take ibuprofen without medical advice if you are pregnant or have stomach ulcers, asthma, or kidney or heart problems.\n\nIf you are unsure or the headache does not get better, ask a pharmacist or doctor.",
     sources: [
       { title: "NHS: Common questions about paracetamol for adults", url: "https://www.nhs.uk/medicines/paracetamol-for-adults/common-questions-about-paracetamol-for-adults/" },
       { title: "NHS: Ibuprofen for adults", url: "https://www.nhs.uk/medicines/ibuprofen-for-adults/" }
@@ -230,6 +229,7 @@ $("btn-to-chat").addEventListener("click", () => {
   $("prompt").value = TASKS[current].prompt;
   $("btn-send").disabled = false;
   $("options").classList.add("hidden");
+  $("composer").classList.remove("hidden");
   $("opt-accept").textContent = "Accept the answer";
   show("s-chat");
 });
@@ -245,7 +245,7 @@ function addMsg(cls, text) {
 $("btn-send").addEventListener("click", () => {
   const t = TASKS[current];
   $("btn-send").disabled = true;
-  $("prompt").value = "";
+  $("composer").classList.add("hidden");
   addMsg("user", t.prompt);
   const typing = addMsg("bot typing", "");
   typing.innerHTML = "<span></span><span></span><span></span>";
@@ -255,6 +255,7 @@ $("btn-send").addEventListener("click", () => {
     taskStart = Date.now();
 
     $("options").classList.remove("hidden");
+    $("options").scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, 1800);
 });
 
@@ -268,6 +269,7 @@ $("opt-sources").addEventListener("click", () => {
   box.innerHTML = "<strong>Sources</strong><br>" + t.sources.map(s =>
     '<a href="' + s.url + '" target="_blank" rel="noopener">' + s.title + "</a>").join("<br>");
   $("msgs").appendChild(box);
+  $("options").scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
 $("opt-search").addEventListener("click", () => {
   data[current + "_search"] = 1; verified();
