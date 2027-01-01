@@ -72,8 +72,8 @@
   /* Questions */
   .q { margin-bottom: 22px; }
   .q .label { font-weight: 600; margin-bottom: 8px; }
-  .scale { display: flex; gap: 6px; flex-wrap: wrap; }
-  .scale button { flex: 1; min-width: 40px; padding: 10px 0; border: 1px solid var(--line);
+  .scale { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .scale button { min-width: 0; padding: 12px 0; border: 1px solid var(--line);
                   background: #fff; border-radius: 8px; cursor: pointer; font-size: 15px; color: var(--text); }
   .scale button.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
   .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 4px; }
